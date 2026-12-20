@@ -1,0 +1,45 @@
+@startuml horalis-c2
+!include <C4/C4_Container.puml>
+
+title C2 — Containers da Horalis (HEAD)
+
+Person(recepcionista, "Equipe da clínica", "Painel web")
+Person(paciente, "Paciente", "Via app mobile")
+
+System_Ext(appPaciente, "App mobile do paciente", "Cliente da API")
+System_Ext(whatsapp, "WhatsApp Cloud API", "Meta")
+System_Ext(twilio, "Twilio", "SMS")
+System_Ext(sentry, "Sentry", "Erros")
+
+System_Boundary(horalis, "Horalis") {
+  Container(nginx, "Nginx", "nginx 1.27", "HTTP 8080, gzip, arquivos estáticos, FastCGI")
+  Container(app, "Aplicação Laravel", "PHP 8.2-FPM, Laravel 10", "Painel Blade, API Sanctum, regras de agenda e anexos")
+  Container(worker, "Worker de filas", "PHP 8.2, artisan queue:work", "Consome filas notificacoes e default")
+  Container(scheduler, "Scheduler", "PHP 8.2, artisan schedule:work", "Dispara lembretes:enfileirar a cada 10 minutos")
+  ContainerDb(postgres, "PostgreSQL", "PostgreSQL 16", "Schema único, tenant_id, tokens, failed_jobs")
+  ContainerDb(redis, "Redis", "Redis 7", "Sessão, cache e filas")
+  ContainerDb(s3, "Armazenamento de anexos", "S3 / adobe/s3mock", "Bucket horalis-anexos, objetos privados")
+}
+
+Rel(recepcionista, nginx, "Usa o painel", "HTTP")
+Rel(paciente, appPaciente, "Usa o app", "UI mobile")
+Rel(appPaciente, nginx, "Chama /api/v1", "HTTP/JSON")
+
+Rel(nginx, app, "Encaminha PHP", "FastCGI :9000")
+
+Rel(app, postgres, "Lê e grava dados da clínica", "SQL/TCP")
+Rel(app, redis, "Sessão, cache e despacho de jobs", "Redis/TCP")
+Rel(app, s3, "Upload de anexo e URL temporária", "HTTPS/S3")
+Rel(app, sentry, "Reporta exceções", "HTTPS")
+
+Rel(scheduler, postgres, "Lê tenants e agendamentos", "SQL/TCP")
+Rel(scheduler, redis, "Trava de cache e enfileira lembretes", "Redis/TCP")
+
+Rel(worker, redis, "Consome jobs das filas", "Redis/TCP")
+Rel(worker, postgres, "Lê agendamento e grava lembrete_enviado_em", "SQL/TCP")
+Rel(worker, whatsapp, "Envia template quando o driver não é log", "HTTPS")
+Rel(worker, twilio, "Envia SMS de fallback quando o driver não é log", "HTTPS")
+Rel(worker, sentry, "Reporta falhas do job", "HTTPS")
+
+SHOW_LEGEND()
+@enduml
