@@ -7,13 +7,13 @@
 
 ## Contexto
 
-Em 2021-08-10 Thiago Fonseca subiu a segunda instância da aplicação atrás do balanceador. No mesmo dia a Clínica Movimento relatou anexo sumido: exame enviado de manhã dava 404. Marcos Teixeira reproduziu de forma intermitente. Juliana Prado explicou: o anexo ia para storage/app/anexos, disco local; o upload caía numa instância e o download na outra.
+Em 2021-08-10 Thiago Fonseca subiu a segunda instância da aplicação atrás do balanceador. No mesmo dia a Clínica Movimento relatou anexo sumido: exame enviado de manhã dava 404. Marcos Teixeira reproduziu de forma intermitente. Juliana Prado explicou: o anexo ia para o disco local `anexos` de `config/filesystems.php`; o upload caía numa instância e o download na outra.
 
 Rafael Lima mandou tirar a segunda instância até resolver. Em seguida decidiu o destino dos anexos. A sessão em arquivo foi tratada no mesmo incidente e está na ADR-012.
 
 ## Opções Consideradas
 
-A única opção registrada para os anexos foi S3, com download por URL pré-assinada (`temporaryUrl`) expirando em poucos minutos, arquivo nunca público. Thiago criaria bucket com bloqueio de acesso público e criptografia, e uma role só com put/get. Juliana faria upload e download. Thiago faria o disco S3 (MinIO no compose de desenvolvimento) e um comando para copiar o que já estava em storage/app/anexos.
+A única opção registrada para os anexos foi S3, com download por URL pré-assinada (`temporaryUrl`) expirando em poucos minutos, arquivo nunca público. Thiago criaria bucket com bloqueio de acesso público e criptografia, e uma role só com put/get. Juliana faria upload e download. Thiago faria o disco S3 (MinIO no compose de desenvolvimento) e um comando para copiar o que já estava no disco local `anexos` de `config/filesystems.php`.
 
 Needs Input: as fontes não registram alternativas ao S3 (disco compartilhado, sticky session no balanceador, outro object storage). Manter uma única instância foi contenção temporária, não a solução escolhida.
 
