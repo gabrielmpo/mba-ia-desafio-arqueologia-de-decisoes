@@ -1,0 +1,66 @@
+@startuml horalis-c3
+!include <C4/C4_Component.puml>
+
+title C3 — Componentes da aplicação Laravel (HEAD)
+
+Container_Boundary(app, "Aplicação Laravel") {
+  Component(webMw, "Middleware web e auth", "Laravel", "Sessão, CSRF, guard web")
+  Component(apiMw, "Middleware API e Sanctum", "Laravel Sanctum", "Throttle e token Bearer")
+  Component(tenantMw, "IdentificarTenant", "Middleware", "Define TenantContext pelo tenant_id do usuário autenticado")
+
+  Component(webCtrl, "Controllers do painel", "Blade", "Login, agenda, pacientes, anexos, lista de espera")
+  Component(apiCtrl, "Controllers API v1", "JSON", "Token, horários, agendamentos")
+
+  Component(disp, "Disponibilidade", "Serviço", "Horários livres, bloqueios, feriados e conflito")
+  Component(anexos, "ArmazenamentoAnexos", "Serviço", "Disco s3 e URL temporária de 10 minutos")
+  Component(cripto, "Criptografia", "Casts + HashCpf", "cpf e notas_clinicas encrypted; busca por HMAC")
+  Component(tenancy, "Tenancy", "BelongsToTenant + TenantScope", "Filtro global por tenant_id")
+
+  Component(models, "Models Eloquent", "PHP", "Tenant, User, Paciente, Agendamento, Anexo e demais")
+  Component(job, "EnviarLembreteAgendamento", "Job", "Fila notificacoes; monta e envia o lembrete")
+  Component(fabrica, "FabricaDeCanais", "PHP", "Lê config lembretes.canais e monta a cadeia")
+  Component(fallback, "CanalComFallback", "CanalLembrete", "Tenta WhatsApp e depois SMS")
+  Component(whats, "WhatsAppCloud", "CanalLembrete", "Cloud API; exige aceita_whatsapp")
+  Component(sms, "SmsTwilio", "CanalLembrete", "SMS Twilio")
+  Component(logCanal, "LogCanal", "CanalLembrete", "Driver log em desenvolvimento")
+}
+
+ContainerDb(postgres, "PostgreSQL", "PostgreSQL 16", "Dados e tokens")
+ContainerDb(redis, "Redis", "Redis 7", "Sessão, cache, fila")
+ContainerDb(s3, "S3", "API S3", "Anexos")
+System_Ext(whatsapp, "WhatsApp Cloud API", "Meta")
+System_Ext(twilio, "Twilio", "SMS")
+
+Rel(webMw, tenantMw, "Após autenticar a sessão", "pipeline HTTP")
+Rel(apiMw, tenantMw, "Após autenticar o token", "pipeline HTTP")
+Rel(webMw, webCtrl, "Encaminha request autenticado", "HTTP")
+Rel(apiMw, apiCtrl, "Encaminha request autenticado", "HTTP")
+Rel(tenantMw, tenancy, "Ativa o tenant da request", "TenantContext")
+
+Rel(webCtrl, disp, "Valida horário e bloqueio", "chamada PHP")
+Rel(apiCtrl, disp, "Lista horários e evita conflito", "chamada PHP")
+Rel(webCtrl, anexos, "Upload e download", "chamada PHP")
+Rel(webCtrl, cripto, "Busca e grava CPF", "chamada PHP")
+Rel(webCtrl, models, "Lê e grava o painel", "Eloquent")
+Rel(apiCtrl, models, "Lê e grava a API", "Eloquent")
+
+Rel(models, tenancy, "Aplica escopo global", "Eloquent")
+Rel(models, cripto, "Cast encrypted e cpf_hash", "Eloquent")
+Rel(models, postgres, "Persiste", "SQL")
+Rel(webMw, redis, "Sessão", "Redis")
+
+Rel(anexos, s3, "Put e temporaryUrl", "HTTPS/S3")
+
+Rel(job, models, "Carrega agendamento e paciente", "Eloquent")
+Rel(job, fallback, "Envia a mensagem", "CanalLembrete")
+Rel(fabrica, fallback, "Monta whatsapp depois sms", "config")
+Rel(fallback, whats, "Tenta o canal principal", "CanalLembrete")
+Rel(fallback, sms, "Fallback", "CanalLembrete")
+Rel(fabrica, logCanal, "Encapsula quando driver=log", "decorator")
+Rel(whats, whatsapp, "POST template", "HTTPS")
+Rel(sms, twilio, "POST Messages", "HTTPS")
+Rel(job, postgres, "Grava lembrete_enviado_em", "SQL")
+Rel(job, redis, "É consumido da fila", "Redis")
+
+SHOW_LEGEND()
+@enduml

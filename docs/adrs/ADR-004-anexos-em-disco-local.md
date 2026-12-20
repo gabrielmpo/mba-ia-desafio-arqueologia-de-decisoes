@@ -12,11 +12,11 @@ O upload gravava o arquivo no disco local e o download passava pelo Laravel, que
 
 ## Opções Consideradas
 
-Needs Input: nem o commit `33e9bfb`, nem `docs/ARQUITETURA.md`, nem o Slack registram alternativas consideradas em 2019 (disco local versus object storage ou outro meio). A documentação de 2019 apenas descreve o disco `anexos` em storage/app/anexos.
+Needs Input: nem o commit `33e9bfb`, nem `docs/ARQUITETURA.md`, nem o Slack registram alternativas consideradas em 2019 (disco local versus object storage ou outro meio). A documentação de 2019 apenas descreve o disco `anexos` em `config/filesystems.php`.
 
 ## Decisão
 
-Guardar anexos no disco local do servidor, no disco Laravel `anexos` com raiz storage/app/anexos, separados por agendamento. O download autenticado ficava em GET /anexos/{id}, entregue pela aplicação.
+Guardar anexos no disco local do servidor, no disco Laravel `anexos` configurado em `config/filesystems.php`, separados por agendamento. O download autenticado ficava em GET /anexos/{id}, entregue pela aplicação.
 
 ## Consequências Positivas
 
