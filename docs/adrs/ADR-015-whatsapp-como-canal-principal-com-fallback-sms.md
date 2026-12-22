@@ -1,4 +1,4 @@
-# ADR-016: WhatsApp como canal principal dos lembretes, com fallback para SMS
+# ADR-015: WhatsApp como canal principal dos lembretes, com fallback para SMS
 
 - Status: Accepted
 - Date: 2023-09-12

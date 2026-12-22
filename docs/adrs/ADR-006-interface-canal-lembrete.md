@@ -3,7 +3,7 @@
 - Status: Accepted
 - Date: 2020-03-10
 - relates to: [ADR-007](./ADR-007-sms-via-twilio-como-canal-padrao.md)
-- relates to: [ADR-016](./ADR-016-whatsapp-como-canal-principal-com-fallback-sms.md)
+- relates to: [ADR-015](./ADR-015-whatsapp-como-canal-principal-com-fallback-sms.md)
 
 ## Contexto
 
