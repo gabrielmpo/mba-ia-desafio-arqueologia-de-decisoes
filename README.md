@@ -92,7 +92,7 @@ Correção: a [ADR-010](./docs/adrs/ADR-010-migracao-da-vps-para-aws.md) ficou c
 Ordem sugerida de leitura:
 
 1. [`docs/adrs/README.md`](./docs/adrs/README.md) — linha do tempo, diagrama de relações e o que não virou ADR.
-2. [`docs/adrs/ADR-001-monolito-laravel-com-blade.md`](./docs/adrs/ADR-001-monolito-laravel-com-blade.md) até [`ADR-016`](./docs/adrs/ADR-016-whatsapp-como-canal-principal-com-fallback-sms.md) — uma decisão por arquivo, com evidências.
+2. [`docs/adrs/ADR-001-monolito-laravel-com-blade.md`](./docs/adrs/ADR-001-monolito-laravel-com-blade.md) até [`ADR-015`](./docs/adrs/ADR-015-whatsapp-como-canal-principal-com-fallback-sms.md) — uma decisão por arquivo, com evidências.
 3. [`docs/HLD.md`](./docs/HLD.md) — a Horalis como está no HEAD, com links para as ADRs vigentes.
 4. [`docs/c4/horalis-c1.puml`](./docs/c4/horalis-c1.puml) — contexto (pessoas e sistemas externos).
 5. [`docs/c4/horalis-c2.puml`](./docs/c4/horalis-c2.puml) — containers e protocolos.

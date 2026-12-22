@@ -59,7 +59,7 @@ Não fazem parte do estado atual: schema por clínica, disco local de anexos, le
 - Agenda: serviço `App\Agenda\Disponibilidade` (faixas, bloqueios, feriados, conflito de horário).
 - Anexos: `ArmazenamentoAnexos` no disco `s3`, URL temporária de 10 minutos.
 - Criptografia: cast `encrypted` em `Paciente.cpf` e `Agendamento.notas_clinicas`; `HashCpf` com `CPF_HASH_KEY` ([ADR-013](./adrs/ADR-013-criptografia-de-cpf-e-notas-clinicas.md)).
-- Lembretes: `FabricaDeCanais`, `CanalComFallback`, `WhatsAppCloud`, `SmsTwilio`, `LogCanal` em desenvolvimento ([ADR-006](./adrs/ADR-006-interface-canal-lembrete.md), [ADR-016](./adrs/ADR-016-whatsapp-como-canal-principal-com-fallback-sms.md)).
+- Lembretes: `FabricaDeCanais`, `CanalComFallback`, `WhatsAppCloud`, `SmsTwilio`, `LogCanal` em desenvolvimento ([ADR-006](./adrs/ADR-006-interface-canal-lembrete.md), [ADR-015](./adrs/ADR-015-whatsapp-como-canal-principal-com-fallback-sms.md)).
 - Fila: job `EnviarLembreteAgendamento` na fila `notificacoes` ([ADR-005](./adrs/ADR-005-fila-redis-com-worker-para-lembretes.md)).
 - Eventos: `AgendamentoStatusAlterado` dispara `RegistrarMudancaDeStatus` e `AvisarListaEspera` (o aviso da lista de espera grava `avisado_em` e registra log; não envia WhatsApp/SMS).
 
@@ -175,7 +175,7 @@ O que o código e os rastros sustentam hoje:
 - Sessão e cache no Redis permitem mais de uma instância da aplicação ([ADR-012](./adrs/ADR-012-sessoes-e-cache-no-redis.md)). Os rastros de 2021 registram duas instâncias atrás de balanceador.
 - Anexos no S3 removem a afinidade de arquivo com a instância que recebeu o upload ([ADR-011](./adrs/ADR-011-anexos-no-s3-com-url-temporaria.md)).
 - Schema único: uma migration por release, sem varrer um schema por clínica ([ADR-014](./adrs/ADR-014-schema-unico-com-tenant-id.md)).
-- A busca de pacientes permanece no PostgreSQL (`ilike` no nome e `cpf_hash` no CPF). Scout e Meilisearch foram avaliados e recusados ([ADR-015](./adrs/ADR-015-rejeicao-de-scout-e-meilisearch.md)).
+- A busca de pacientes permanece no PostgreSQL (`ilike` no nome e `cpf_hash` no CPF). Scout e Meilisearch foram testados em 2023 e revertidos; o episódio está na lista de candidatos descartados do [índice de ADRs](./adrs/README.md).
 
 Limites visíveis no HEAD: um único worker no compose; scheduler com `withoutOverlapping`; throttle da API em 60/min; lock pessimista (`lockForUpdate`) na criação de agendamento pela API; PostgreSQL e Redis como dependências compartilhadas de sessão, cache, fila e dados.
 
@@ -230,5 +230,4 @@ Riscos lidos no código e na infra atuais, sem proposta de mudança:
 - [ADR-012](./adrs/ADR-012-sessoes-e-cache-no-redis.md) — sessão e cache no Redis
 - [ADR-013](./adrs/ADR-013-criptografia-de-cpf-e-notas-clinicas.md) — criptografia de campos
 - [ADR-014](./adrs/ADR-014-schema-unico-com-tenant-id.md) — schema único e `tenant_id`
-- [ADR-015](./adrs/ADR-015-rejeicao-de-scout-e-meilisearch.md) — Scout/Meilisearch recusados
-- [ADR-016](./adrs/ADR-016-whatsapp-como-canal-principal-com-fallback-sms.md) — WhatsApp + fallback SMS
+- [ADR-015](./adrs/ADR-015-whatsapp-como-canal-principal-com-fallback-sms.md) — WhatsApp + fallback SMS

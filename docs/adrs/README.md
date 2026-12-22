@@ -20,8 +20,7 @@
 | [ADR-012](./ADR-012-sessoes-e-cache-no-redis.md) | Sessões e cache no Redis | Accepted | 2021-08-10 |
 | [ADR-013](./ADR-013-criptografia-de-cpf-e-notas-clinicas.md) | Criptografia de CPF e notas clínicas, com hash para busca | Accepted | 2022-05-04 |
 | [ADR-014](./ADR-014-schema-unico-com-tenant-id.md) | Schema único com tenant_id e escopo global na aplicação | Accepted | 2022-05-20 |
-| [ADR-015](./ADR-015-rejeicao-de-scout-e-meilisearch.md) | Rejeição da busca de pacientes com Laravel Scout e Meilisearch | Rejected | 2023-06-06 |
-| [ADR-016](./ADR-016-whatsapp-como-canal-principal-com-fallback-sms.md) | WhatsApp como canal principal dos lembretes, com fallback para SMS | Accepted | 2023-09-12 |
+| [ADR-015](./ADR-015-whatsapp-como-canal-principal-com-fallback-sms.md) | WhatsApp como canal principal dos lembretes, com fallback para SMS | Accepted | 2023-09-12 |
 
 ## Relações entre ADRs
 
@@ -41,8 +40,7 @@ flowchart TD
   ADR012["ADR-012 Sessões e cache no Redis"]
   ADR013["ADR-013 Criptografia de campos"]
   ADR014["ADR-014 Schema único + tenant_id"]
-  ADR015["ADR-015 Scout + Meilisearch rejeitado"]
-  ADR016["ADR-016 WhatsApp + fallback SMS"]
+  ADR015["ADR-015 WhatsApp + fallback SMS"]
 
   ADR008 -->|relates to| ADR001
   ADR014 -->|supersedes| ADR002
@@ -51,8 +49,8 @@ flowchart TD
   ADR011 -->|supersedes| ADR004
   ADR012 -->|relates to| ADR005
   ADR006 -->|relates to| ADR007
-  ADR006 -->|relates to| ADR016
-  ADR016 -->|amends| ADR007
+  ADR006 -->|relates to| ADR015
+  ADR015 -->|amends| ADR007
   ADR009 -->|depends on| ADR008
   ADR011 -->|depends on| ADR010
   ADR012 -->|depends on| ADR010
@@ -102,3 +100,5 @@ Cada item abaixo foi lido no histórico e deixado de fora pela regra dos 3 Es: a
 19. **Versionamento do `composer.lock` no upgrade para Laravel 10.** Evidência: `40d1dc920a67d06ba275319ba5a08b52ea31e078`; Slack 2023-07-05. Higiene de dependências. Não é estrutural.
 
 20. **Previsões não executadas: API GraphQL, app React Native no repositório, microsserviço de agenda.** Evidência: `docs/ARQUITETURA.md` (seção Próximos passos). Não há commit que as implemente. Não são decisões vigentes; a API real está na ADR-008.
+
+21. **Prova de conceito de busca de pacientes com Laravel Scout e Meilisearch.** Evidência: `a08461fc0cb50af41cc54b34c174871369376799` (2023-05-16, Scout POC); `0494bd3dd45e5b63bbc1907479ce7c6f4a39c626` (2023-05-16, Meilisearch no compose); `8629f57bfac93805951caaa655e00a959f5058b8` (2023-05-18, indexação); `a9de541185860b5e164fdb14b2c329185673d6e7`, `307e5646c83b09b9c5473f5ad69b03268945080b`, `c99efbbac1a1724a64b197d73d141070b8cf849b` (2023-06-06, reverts); Slack `#geral` 2023-05-09 a 2023-06-07. Foi um teste de duas semanas: a POC entrou em maio de 2023 e foi revertida em 2023-06-06. Enquanto o índice externo existiu, a mudança era estrutural, e o Slack registra a deliberação (Marcos e Thiago propuseram o teste; Rafael autorizou reverter). Não é estável: no HEAD a busca por nome do painel usa `ilike` em `PacienteController`, e não há Scout nem Meilisearch no `composer.json` nem no `docker-compose.yml`. Um teste que não permanece no HEAD não é decisão arquitetural vigente; a busca continua no PostgreSQL.

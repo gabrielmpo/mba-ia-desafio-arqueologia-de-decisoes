@@ -3,7 +3,7 @@
 - Status: Accepted
 - Date: 2020-03-16
 - supersedes: [ADR-003](./ADR-003-lembretes-por-email.md)
-- amended by: [ADR-016](./ADR-016-whatsapp-como-canal-principal-com-fallback-sms.md)
+- amended by: [ADR-015](./ADR-015-whatsapp-como-canal-principal-com-fallback-sms.md)
 - relates to: [ADR-006](./ADR-006-interface-canal-lembrete.md)
 
 ## Contexto
@@ -42,7 +42,7 @@ O envio usava Guzzle contra a API do Twilio, sem SDK específico no `composer.js
 - Dependência de provedor externo. Em 2024-03-12 o Twilio estourou timeout e expôs problema de timeout/retry do job (caso operacional listado no índice).
 - Pacientes sem telefone válido ficavam de fora; houve correção de telefone sem DDD em 2020-09-09 (`13eb367`), fora do escopo desta ADR.
 
-O SMS deixou de ser o canal principal em 2023-09-12 e permanece como fallback (ADR-016). Por isso esta ADR continua Accepted, emendada, e não Superseded: o canal SMS segue no sistema.
+O SMS deixou de ser o canal principal em 2023-09-12 e permanece como fallback (ADR-015). Por isso esta ADR continua Accepted, emendada, e não Superseded: o canal SMS segue no sistema.
 
 ## Evidências
 
